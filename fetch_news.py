@@ -33,8 +33,8 @@ for cat,srcs in SOURCES.items():
    summary=desc[:220] if desc and desc!=t else t
    items.append({"category":cat,"title":t,"summary":summary,"source":sname or name,"time":date,"url":link})
    got+=1
-   if got>=2: break
-  if got>=2: break
+   if got>=5: break
+  if got>=5: break
 if len(items)<6: raise SystemExit(f"too few items {len(items)}, keep old")
 now=datetime.now(TZ)
 json.dump({"updated_at":now.isoformat(),"edition":now.strftime("%m/%d %H:%M 更新"),"items":items},open("news.json","w",encoding="utf-8"),ensure_ascii=False,indent=1)
