@@ -36,6 +36,11 @@ for cat,srcs in SOURCES.items():
    if got>=5: break
   if got>=5: break
 if len(items)<6: raise SystemExit(f"too few items {len(items)}, keep old")
+# interleave categories for carousel variety
+from collections import defaultdict
+_g=defaultdict(list)
+for _i in items: _g[_i["category"]].append(_i)
+items=[_g[c][k] for k in range(max(len(v) for v in _g.values())) for c in SOURCES if k<len(_g[c])]
 now=datetime.now(TZ)
 json.dump({"updated_at":now.isoformat(),"edition":now.strftime("%m/%d %H:%M 更新"),"items":items},open("news.json","w",encoding="utf-8"),ensure_ascii=False,indent=1)
 print(len(items))
