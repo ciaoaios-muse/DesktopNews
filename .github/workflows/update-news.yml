@@ -13,11 +13,29 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Skip if news.json updated within 30 minutes (schedule backup only)
+        id: fresh
+        if: github.event_name == 'schedule'
+        run: |
+          python3 - <<'PYEOF'
+          import json, os, datetime
+          try:
+              ts=json.load(open('news.json'))['updated_at']
+              age=(datetime.datetime.now(datetime.timezone.utc)-datetime.datetime.fromisoformat(ts)).total_seconds()/60
+          except Exception:
+              age=9999
+          print(f'news.json age minutes: {age:.1f}')
+          with open(os.environ['GITHUB_OUTPUT'],'a') as f:
+              f.write(f"skip={'true' if age<30 else 'false'}\n")
+          PYEOF
       - uses: actions/setup-python@v5
+        if: steps.fresh.outputs.skip != 'true'
         with:
           python-version: "3.12"
       - run: python fetch_news.py
+        if: steps.fresh.outputs.skip != 'true'
       - name: Commit news.json if changed
+        if: steps.fresh.outputs.skip != 'true'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
