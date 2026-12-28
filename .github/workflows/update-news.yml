@@ -1,7 +1,7 @@
 name: Update Desktop News
 on:
   schedule:
-    - cron: "7 22,1,4,7,10,13 * * *"
+    - cron: "50 21,0,3,6,9,12 * * *"
   workflow_dispatch:
 permissions:
   contents: write
